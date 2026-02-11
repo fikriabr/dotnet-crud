@@ -1,0 +1,24 @@
+services:
+  # Service Database
+  db:
+    image: mcr.microsoft.com/azure-sql-edge
+    container_name: mssql_db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourPassword123!"
+    ports:
+      - "1433:1433"
+
+  # Service .NET Application
+  api:
+    build:
+      context: ./MyCrudApi
+      dockerfile: Dockerfile
+    container_name: dotnet_api
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Server=db;Database=ShopDb;User Id=sa;Password=YourPassword123!;TrustServerCertificate=True
+    depends_on:
+      - db
